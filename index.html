@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Supply Chain Data Health Check | Australia</title>
+  <meta name="description" content="Practical inventory & replenishment insights for Australian importers and eCommerce sellers. Reduce cash tied in stock, avoid stockouts — using your existing data." />
+  <style>
+    :root{
+      --bg:#0b0f17;
+      --card:#111827;
+      --muted:#9ca3af;
+      --text:#e5e7eb;
+      --brand:#7c3aed;
+      --brand2:#22c55e;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+      --max: 1100px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(124,58,237,.35), transparent 55%),
+                  radial-gradient(900px 700px at 90% 10%, rgba(34,197,94,.18), transparent 50%),
+                  var(--bg);
+      line-height:1.55;
+    }
+    a{color:inherit; text-decoration:none}
+    .container{max-width:var(--max); margin:0 auto; padding:24px}
+    .nav{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(11,15,23,.65);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .brand{display:flex; align-items:center; gap:10px; font-weight:700}
+    .logo{
+      width:34px; height:34px; border-radius:10px;
+      background: linear-gradient(135deg, rgba(124,58,237,1), rgba(34,197,94,1));
+      box-shadow: 0 10px 35px rgba(124,58,237,.25);
+    }
+    .nav-links{display:flex; gap:14px; flex-wrap:wrap; justify-content:flex-end}
+    .nav-links a{
+      color:var(--muted);
+      padding:8px 10px; border-radius:12px;
+      border:1px solid transparent;
+    }
+    .nav-links a:hover{color:var(--text); border-color:var(--border); background: rgba(255,255,255,.03)}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:12px 16px; border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      font-weight:650;
+      gap:10px;
+      box-shadow: none;
+      transition: transform .08s ease, background .15s ease;
+    }
+    .btn:hover{background: rgba(255,255,255,.08)}
+    .btn:active{transform: translateY(1px)}
+    .btn-primary{
+      border-color: rgba(124,58,237,.55);
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(124,58,237,.55));
+      box-shadow: 0 18px 55px rgba(124,58,237,.20);
+    }
+    .btn-primary:hover{background: linear-gradient(135deg, rgba(124,58,237,1), rgba(124,58,237,.65))}
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px; border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      background: rgba(255,255,255,.03);
+      font-size: 13px;
+    }
+    .hero{
+      padding: 44px 0 18px;
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:26px;
+      align-items:start;
+    }
+    @media (max-width: 920px){
+      .hero{grid-template-columns:1fr; padding-top:26px}
+      .nav-inner{flex-direction:column; align-items:flex-start}
+    }
+    h1{
+      font-size: clamp(34px, 4.6vw, 54px);
+      line-height:1.05;
+      margin: 14px 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .sub{
+      font-size: 17px;
+      color: var(--muted);
+      margin:0 0 18px;
+      max-width: 62ch;
+    }
+    .cta-row{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin: 14px 0 0}
+    .fine{color:var(--muted); font-size: 13px; margin-top:10px}
+    .card{
+      background: rgba(17,24,39,.68);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:18px;
+      box-shadow: var(--shadow);
+    }
+    .stat{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    .pill{
+      border:1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(255,255,255,.03);
+    }
+    .pill b{display:block; margin-bottom:4px}
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+    }
+    @media (max-width: 920px){ .grid{grid-template-columns:1fr} }
+    section{padding: 22px 0}
+    h2{font-size: 24px; margin: 0 0 10px}
+    .muted{color:var(--muted)}
+    .kicker{color:rgba(229,231,235,.9); font-weight:650; margin:0 0 6px}
+    ul{margin:10px 0 0; padding-left: 18px; color: var(--muted)}
+    li{margin: 6px 0}
+    .pricing{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:stretch;
+    }
+    @media (max-width: 920px){ .pricing{grid-template-columns:1fr} }
+    .price{
+      font-size: 34px;
+      margin: 6px 0 4px;
+      letter-spacing:-0.02em;
+    }
+    .tag{
+      display:inline-block;
+      font-size: 12px;
+      color: rgba(229,231,235,.85);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .faq details{
+      border:1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.03);
+      margin:10px 0;
+    }
+    .faq summary{cursor:pointer; font-weight:650}
+    .footer{
+      border-top:1px solid var(--border);
+      padding: 18px 0 30px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 920px){ .two{grid-template-columns:1fr} }
+    input, textarea{
+      width:100%;
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline:none;
+    }
+    textarea{min-height: 110px; resize: vertical}
+    label{display:block; font-size: 13px; color: var(--muted); margin: 10px 0 6px}
+  </style>
+</head>
+<body>
+
+  <div class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div style="font-size:14px; color:var(--muted); font-weight:600">Australia</div>
+          <div>Supply Chain Data Health Check</div>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a href="#who">Who it’s for</a>
+        <a href="#deliverables">What you get</a>
+        <a href="#process">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-primary" href="#contact">Book a 15-min call →</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="hero">
+      <div>
+        <span class="badge">🔎 Practical, data-backed decisions · No system change required</span>
+        <h1>Reduce cash tied in stock.<br/>Avoid stockouts.<br/>Using your existing data.</h1>
+        <p class="sub">
+          I help Australian importers and eCommerce sellers identify which SKUs are draining cash, which ones risk stockouts,
+          and what to reorder next — in plain English and actionable numbers.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#contact">Book a 15-min call</a>
+          <a class="btn" href="#pricing">See pricing</a>
+          <a class="btn" href="#deliverables">What you get</a>
+        </div>
+        <div class="fine">✅ 7–10 day delivery · ✅ Excel/CSV is enough · ✅ Fixed scope, fixed price</div>
+      </div>
+
+      <div class="card">
+        <div class="kicker">Typical problems I fix</div>
+        <div class="stat">
+          <div class="pill"><b>“Warehouse full, cash tight”</b><span class="muted">Dead stock eating your working capital</span></div>
+          <div class="pill"><b>“Reorder by gut feel”</b><span class="muted">Unclear lead times & demand swings</span></div>
+          <div class="pill"><b>“Too many SKUs”</b><span class="muted">Complexity without profit</span></div>
+          <div class="pill"><b>“Always afraid of stockouts”</b><span class="muted">No risk window / safety stock logic</span></div>
+        </div>
+        <div style="margin-top:14px" class="pill">
+          <b>Data you already have</b>
+          <div class="muted">Sales history · Current inventory · Purchase orders (last 1–2) · Basic lead time notes</div>
+        </div>
+      </div>
+    </div>
+
+    <section id="who">
+      <h2>Who it’s for</h2>
+      <p class="muted">Best fit if you import products or run an eCommerce business in Australia and decisions are still made in spreadsheets.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="kicker">Importers</div>
+          <ul>
+            <li>Long lead times from overseas suppliers</li>
+            <li>Cashflow pressure from bulk buys</li>
+            <li>Need clearer reorder timing</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="kicker">eCommerce sellers</div>
+          <ul>
+            <li>Shopify / Amazon AU / marketplace sellers</li>
+            <li>SKU growth makes planning messy</li>
+            <li>Want stable availability without overstock</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="kicker">Small wholesalers</div>
+          <ul>
+            <li>B2B orders are lumpy and unpredictable</li>
+            <li>Need simple forecasting & stock rules</li>
+            <li>Prefer “what to do next” over dashboards</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="deliverables">
+      <h2>What you get (deliverables)</h2>
+      <div class="two">
+        <div class="card">
+          <div class="kicker">1) SKU-level insights</div>
+          <ul>
+            <li>Cash-drain SKUs (slow movers / dead stock risk)</li>
+            <li>Stockout risk window (when you’ll run out)</li>
+            <li>ABC / velocity segmentation (keep / fix / kill)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="kicker">2) Reorder recommendations</div>
+          <ul>
+            <li>Suggested reorder quantity range (not one magic number)</li>
+            <li>Safety stock logic based on volatility & lead time</li>
+            <li>Simple replenishment rules your team can follow</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="kicker">3) A short decision pack</div>
+        <p class="muted" style="margin:6px 0 0">
+          You’ll receive a concise spreadsheet + a 30-minute walkthrough call.
+          No jargon, no “consulting theatre” — just decisions you can apply this week.
+        </p>
+      </div>
+    </section>
+
+    <section id="process">
+      <h2>How it works</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="kicker">Step 1 — Quick intake</div>
+          <p class="muted">You share sales + inventory + last purchase order(s). Excel/CSV is fine.</p>
+        </div>
+        <div class="card">
+          <div class="kicker">Step 2 — Analysis</div>
+          <p class="muted">I compute turnover, weeks of cover, volatility, and stockout risk windows by SKU.</p>
+        </div>
+        <div class="card">
+          <div class="kicker">Step 3 — Decisions</div>
+          <p class="muted">You get a decision pack + reorder recommendations, then we walk through actions.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Pricing</h2>
+      <div class="pricing">
+        <div class="card">
+          <div class="kicker">Health Check (fixed scope)</div>
+          <div class="price">AUD 800 <span class="tag">Most popular</span></div>
+          <p class="muted">For most small importers / eCommerce sellers.</p>
+          <ul>
+            <li>Up to 200 SKUs</li>
+            <li>3–6 months sales history</li>
+            <li>Decision pack + 30-min call</li>
+            <li>Delivery: 7–10 days</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="kicker">Pilot offer (first engagement)</div>
+          <div class="price">AUD 500 <span class="tag">Limited</span></div>
+          <p class="muted">A smaller first step to prove value.</p>
+          <ul>
+            <li>Up to 80 SKUs</li>
+            <li>Focus: dead stock + stockout risks</li>
+            <li>Quick actions list</li>
+            <li>Delivery: 5–7 days</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="kicker">Monthly Decision Support (optional)</div>
+        <p class="muted" style="margin:6px 0 0">
+          Ongoing replenishment guidance and lightweight forecasting updates.
+          Typical range: <b>AUD 600–2000/month</b> depending on SKU count and cadence.
+        </p>
+      </div>
+    </section>
+
+    <section id="faq" class="faq">
+      <h2>FAQ</h2>
+
+      <details>
+        <summary>Do I need special systems (ERP/WMS)?</summary>
+        <div class="muted" style="margin-top:8px">No. Excel/CSV exports are enough to start.</div>
+      </details>
+
+      <details>
+        <summary>What if my data is messy?</summary>
+        <div class="muted" style="margin-top:8px">That’s normal. I’ll provide a simple template and clean the essentials as part of the scope.</div>
+      </details>
+
+      <details>
+        <summary>Is this forecasting / AI?</summary>
+        <div class="muted" style="margin-top:8px">Only if needed. The priority is practical replenishment rules and risk windows that work with your reality.</div>
+      </details>
+
+      <details>
+        <summary>Will you share my data?</summary>
+        <div class="muted" style="margin-top:8px">No. Data is used only for analysis and deleted upon request after delivery.</div>
+      </details>
+    </section>
+
+    <section id="contact">
+      <h2>Book a call / Request a quick review</h2>
+      <div class="two">
+        <div class="card">
+          <div class="kicker">Fastest option</div>
+          <p class="muted">Add your Calendly link here (recommended). Or send an email with your file exports.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#" onclick="alert('Replace this with your Calendly link.'); return false;">Open calendar →</a>
+            <a class="btn" href="mailto:yourname@example.com?subject=Supply%20Chain%20Data%20Health%20Check&body=Hi%2C%0A%0AI%20want%20a%20quick%20health%20check.%20Here%20are%20my%20details%3A%0A-%20Business%20type%3A%0A-%20Platform%20(Shopify%2FAmazon%2FWholesale)%3A%0A-%20Approx%20SKU%20count%3A%0A-%20Where%20you%20import%20from%3A%0A-%20Biggest%20issue%20(cash%20tight%2Fstockouts%2Ftoo%20many%20SKUs)%3A%0A%0AThanks!">Email me →</a>
+          </div>
+          <div class="fine">Tip: replacing the calendar button with your Calendly link instantly boosts conversion.</div>
+        </div>
+
+        <div class="card">
+          <div class="kicker">Simple contact form (copy & paste)</div>
+          <form onsubmit="event.preventDefault(); alert('This is a static demo. Connect to Formspree / Netlify Forms to receive submissions.');">
+            <label>Your name</label>
+            <input placeholder="Name" required />
+            <label>Email</label>
+            <input type="email" placeholder="name@company.com" required />
+            <label>Business & SKU count</label>
+            <input placeholder="e.g., Shopify seller, ~120 SKUs" />
+            <label>What’s the main issue?</label>
+            <textarea placeholder="Cash tied in stock / frequent stockouts / unclear reorder quantities..."></textarea>
+            <div class="cta-row" style="margin-top:12px">
+              <button class="btn btn-primary" type="submit">Send →</button>
+              <span class="muted" style="font-size:13px">Connect to Formspree / Netlify Forms in 5 minutes.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      © <span id="y"></span> Supply Chain Data Health Check · Based in Australia · Privacy-first
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
